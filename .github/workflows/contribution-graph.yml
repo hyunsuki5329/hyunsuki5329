@@ -1,0 +1,49 @@
+name: Refresh contribution graph
+
+on:
+  schedule:
+    - cron: '17 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: contribution-graph
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+
+      - name: Render daily contributions
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          gh api graphql -f owner="$GITHUB_REPOSITORY_OWNER" -f query='
+            query($owner: String!) {
+              user(login: $owner) {
+                contributionsCollection {
+                  contributionCalendar { weeks { contributionDays { date contributionCount } } }
+                }
+              }
+            }' --jq '[.data.user.contributionsCollection.contributionCalendar.weeks[].contributionDays[]]' |
+            python3 scripts/render_contributions.py > "$RUNNER_TEMP/contribution-graph.svg"
+          mv "$RUNNER_TEMP/contribution-graph.svg" assets/contribution-graph.svg
+
+      - name: Publish updated graph
+        shell: bash
+        run: |
+          if git diff --quiet -- assets/contribution-graph.svg; then exit 0; fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -- assets/contribution-graph.svg
+          git commit -m "Refresh contribution graph"
+          git pull --rebase
+          git push
