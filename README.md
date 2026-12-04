@@ -86,7 +86,7 @@
   <img src="https://streak-stats.demolab.com/?user=hyunsuki5329&amp;theme=dracula&amp;hide_border=true&amp;disable_animations=true" width="495" alt="GitHub contributions and current and longest contribution streaks for hyunsuki5329" />
 </p>
 <p align="center">
-  <img src="./assets/contribution-graph.svg" width="100%" alt="Daily GitHub contributions for hyunsuki5329 over the past month" />
+  <img src="./assets/contribution-graph.svg" width="100%" alt="Daily GitHub contributions for hyunsuki5329 over the past three months" />
 </p>
 
 <img src="./assets/footer.svg" width="100%" alt="" />
